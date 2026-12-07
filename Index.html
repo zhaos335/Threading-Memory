@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Cookie&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Estonia&family=GFS+Didot&family=Josefin+Sans:ital,wght@0,100..700;1,100..700&family=League+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/home-sweet-home-3" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THREAD MEMORY — Video to Woven Image</title>
+<style>
+:root{
+  --paper:#e9e2d2; --paper2:#ded3bd; --ink:#52380d; --muted:#777363;
+  --olive:#62694b; --olive2:#899071; --rust:#9a6047; --line:#b8ad98;
+  --dark:#24251f; --white:#f4efe4; --warp:#c9b98f; --weft:#8a7a58;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:'Home Sweet Home', sans-serif;
+  background-image:linear-gradient(90deg,rgba(184,173,152,.12) 1px,transparent 1px);
+  background-size:28px 100%}
+header{padding:26px 5vw 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.eyebrow,.sans,.label,button,input,select,.readout{font-family:"Courier New",monospace}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:400;font-size:clamp(30px,5vw,58px);letter-spacing:-.055em;margin:8px 0 0;line-height:.95}
+.header-note{font-size:11px;line-height:1.6;color:var(--muted);max-width:230px;text-align:right;letter-spacing:.04em}
+main{max-width:1440px;margin:auto;padding:30px 5vw 64px}
+.intro{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;margin-bottom:30px;align-items:end}
+.intro p{font-family:"Estonia", cursive; font-size: 26px;line-height:1.58;max-width:680px;margin:0}
+.intro .small{font:11px/1.65 "Courier New",monospace;color:var(--muted);max-width:390px}
+.workspace{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:22px;align-items:start}
+.panel{border:1px solid var(--line);background:rgba(244,239,228,.6);padding:20px 20px 16px}
+.panel h2{font:11px "Courier New",monospace;text-transform:uppercase;letter-spacing:.13em;margin:0 0 18px;color:var(--olive);display:flex;justify-content:space-between;align-items:baseline}
+.panel h2 span{color:var(--muted);font-size:9px;letter-spacing:.06em}
+.field{margin:0 0 18px;padding-bottom:14px;border-bottom:1px dotted rgba(184,173,152,.7)}
+.field:last-of-type{border-bottom:none}
+.label{font-family: "Cinzel", serif;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;color:#555548}
+.label .readout{color:var(--olive);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--olive);background:transparent}
+input[type=file]{width:100%;font:11px "Courier New",monospace;color:var(--ink)}
+input[type=number],select{background:var(--white);border:1px solid var(--line);padding:8px;color:var(--ink);width:100%;font-size:12px;border-radius:2px}
+button{border:1px solid var(--ink);background:var(--ink);color:var(--white);padding:12px 15px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.18s;border-radius:2px}
+button:hover:not(:disabled){background:var(--olive);border-color:var(--olive)}
+button.secondary{background:transparent;color:var(--ink)}
+button.secondary:hover:not(:disabled){background:var(--ink);color:var(--white)}
+button:disabled{opacity:.32;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.note{font:10px/1.6 "Courier New",monospace;color:var(--muted);margin-top:10px}
+.preview-wrap{background:var(--dark);padding:14px;min-height:470px;display:flex;flex-direction:column;
+  background-image:linear-gradient(rgba(244,239,228,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(244,239,228,.04) 1px,transparent 1px);
+  background-size:22px 22px}
+.preview-head{display:flex;justify-content:space-between;color:#c9c2ae;font:10px "Courier New",monospace;letter-spacing:.08em;margin:0 0 12px}
+#patternCanvas{display:block;width:100%;height:auto;max-height:700px;object-fit:contain;background:#292820;border:1px solid #3a3a30}
+.preview-foot{color:#bdb7a7;font:10px/1.5 "Courier New",monospace;margin-top:12px;display:flex;justify-content:space-between;gap:15px}
+video{display:none}
+#sourceThumb{width:100%;max-height:150px;object-fit:contain;background:#26271f;margin-top:10px;display:none;border:1px solid #3a3a30}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.metric{background:var(--paper);padding:13px 14px}
+.metric b{display:block;font:18px Georgia,serif;font-weight:400;font-variant-numeric:tabular-nums}
+.metric span{font:9px "Courier New",monospace;text-transform:uppercase;color:var(--muted);letter-spacing:.08em}
+.process{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+.process h3{font:10px "Courier New",monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--olive);margin:0 0 6px}
+.process p{font-family: "GFS Didot", serif;font-size:14px;line-height:1.55;margin:0}
+footer{border-top:1px solid var(--line);padding:18px 5vw 25px;display:flex;justify-content:space-between;gap:20px;font:10px "Courier New",monospace;color:var(--muted);letter-spacing:.04em}
+@media(max-width:850px){.workspace,.intro,.process{grid-template-columns:1fr}.header-note{text-align:left}.preview-wrap{min-height:0}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+   <div class="eyebrow">A browser-based textile translation instrument</div>
+   <h1>THREAD MEMORY</h1>
+ </div>
+ <div class="header-note">MOVING IMAGE → PIXEL DATA → WOVEN STRUCTURE<br>LOCAL PROCESSING · NO UPLOAD</div>
+</header>
+<main>
+ <section class="intro">
+  <p>A video is made of moments that pass too quickly to hold. <br>This tool samples those moments, reduces their colors, and rebuilds them as a simulated woven surface. <br>The result is not a faithful copy: it is a record of what the system chose to keep.</p>
+  <p class="small">Choose a video from your device. Adjust the sampling and weave settings, then generate a textile image.</p>
+ </section>
+
+ <section class="workspace">
+  <aside class="panel">
+   <h2>01 / Source &amp; settings <span>INPUT</span></h2>
+
+   <div class="field">
+    <div class="label"><span>Select video</span><span class="readout">MP4 · WEBM · MOV*</span></div>
+    <input id="videoFile" type="file" accept="video/*">
+    <video id="video" muted playsinline preload="metadata"></video>
+    <img id="sourceThumb" alt="Selected video frame preview">
+    <div class="note">*Playback support depends on your browser and codec. Try MP4 (H.264) or WebM if a file does not load.</div>
+   </div>
+
+   <div class="field">
+    <div class="label"><span>Frame position</span><span class="readout" id="timeReadout">00:00</span></div>
+    <input id="frameTime" type="range" min="0" max="100" step="0.01" value="0" disabled>
+   </div>
+
+   <div class="field">
+    <div class="label"><span>Weave width</span><span class="readout" id="gridReadout">96 columns</span></div>
+    <input id="gridSize" type="range" min="36" max="180" value="96">
+   </div>
+
+   <div class="field">
+    <div class="label"><span>Color palette</span><span class="readout">THREAD DYE</span></div>
+    <select id="palette">
+     <option value="earth">Earth / olive + rust</option>
+     <option value="mono">Carbon / paper</option>
+     <option value="cool">Blue / mineral</option>
+     <option value="source">Source colors (reduced)</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <div class="label"><span>Thread thickness</span><span class="readout" id="threadReadout">1.0×</span></div>
+    <input id="threadSize" type="range" min="1" max="4" step="0.5" value="1">
+   </div>
+
+   <div class="field">
+    <div class="label"><span>Weave irregularity</span><span class="readout" id="noiseReadout">12%</span></div>
+    <input id="irregularity" type="range" min="0" max="45" value="12">
+   </div>
+
+   <div class="field">
+    <div class="label"><span>Time sequence</span><span class="readout">SAMPLING</span></div>
+    <select id="sequence">
+     <option value="single">One selected frame</option>
+     <option value="strip">Video contact sheet (time → columns)</option>
+    </select>
+    <div class="note">Contact sheet samples 12 moments across the clip and places them side by side before weaving.</div>
+   </div>
+
+   <div class="actions">
+    <button id="generate" disabled>Generate weave</button>
+    <button id="randomize" class="secondary" disabled>Re-thread</button>
+   </div>
+   <div class="note" id="status">Waiting for a video source.</div>
+  </aside>
+
+  <section>
+   <div class="preview-wrap">
+    <div class="preview-head"><span>02 / Woven output</span><span id="dimensions">NO IMAGE YET</span></div>
+    <canvas id="patternCanvas" width="960" height="640" aria-label="Generated woven pattern"></canvas>
+   </div>
+
+   <div class="metrics">
+    <div class="metric"><b id="mFrames">—</b><span>Frames sampled</span></div>
+    <div class="metric"><b id="mColors">—</b><span>Palette colors</span></div>
+    <div class="metric"><b id="mThreads">—</b><span>Thread crossings</span></div>
+   </div>
+
+   <div class="actions" style="margin-top:12px">
+    <button id="download" disabled>Download PNG</button>
+    <button id="downloadData" class="secondary" disabled>Download weave data</button>
+   </div>
+  </section>
+ </section>
+
+ <section class="process">
+  <div><h3>01 / Sampling</h3><p>The moving image is paused at a chosen time, or sampled at twelve intervals. Each sample becomes a field of pixel values.</p></div>
+  <div><h3>02 / Reduction</h3><p>Pixels are resized into a coarse grid and mapped to a limited thread palette. Information is compressed and color distinctions are lost.</p></div>
+  <div><h3>03 / Interlacing</h3><p>Vertical warp and horizontal weft bands alternate in an over-under pattern. Small irregularities interrupt the grid, like noise in a transmission.</p></div>
+ </section>
+</main>
+<footer><span>THREAD MEMORY / EXPERIMENTAL IMAGE PROCESSING</span><span>MADE TO BE LOOKED AT, NOT TRUSTED AS A NEUTRAL RECORD</span></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const video = $('video');
+const canvas = $('patternCanvas');
+const ctx = canvas.getContext('2d', {willReadFrequently:true});
+const sourceThumb = $('sourceThumb');
+
+let loaded = false;
+let lastImageData = null;
+let sampledFrames = 0;
+let seed = 1;
+
+const palettes = {
+  earth: ['#292820','#555b3e','#85866a','#b7a98a','#d9c9a9','#9a6047','#704b3c','#eee4d1'],
+  mono:  ['#20211e','#4b4c45','#77786f','#a4a397','#d0cabb','#eee9dc'],
+  cool:  ['#1e3035','#31535a','#54777a','#8da6a0','#c0c7b6','#e6ddc7','#a77d5e'],
+  source: null
+};
+
+function setStatus(s){ $('status').textContent = s; }
+function mmss(t){ if(!isFinite(t)) return '00:00'; return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0'); }
+
+function seek(t){
+  return new Promise(resolve => {
+    const target = Math.min(Math.max(0,t), Math.max(0,(video.duration||0)-0.05));
+    let settled = false;
+    const finish = () => {
+      if(settled) return; settled = true;
+      video.removeEventListener('seeked', onSeeked);
+      clearTimeout(timer);
+      requestAnimationFrame(() => resolve(true));
+    };
+    const onSeeked = () => finish();
+    const timer = setTimeout(() => { finish(); }, 900);
+    video.addEventListener('seeked', onSeeked);
+    try { video.currentTime = target; } catch(e){ finish(); }
+  });
+}
+
+function capture(){
+  const w = video.videoWidth, h = video.videoHeight;
+  if(!w || !h) return null;
+  try {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d', {willReadFrequently:true});
+    x.drawImage(video, 0, 0, w, h);
+    return { data: x.getImageData(0,0,w,h), w, h };
+  } catch(e){ return null; }
+}
+
+$('videoFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  video.src = url;
+  video.onloadedmetadata = () => {
+    loaded = true;
+    $('frameTime').disabled = false;
+    $('generate').disabled = false;
+    $('randomize').disabled = false;
+    $('frameTime').max = Math.max(0, video.duration || 0);
+    $('frameTime').value = 0;
+    setStatus('Loaded: ' + f.name + ' · ' + video.videoWidth + ' × ' + video.videoHeight + ' · ' + mmss(video.duration));
+    updateSourcePreview();
+  };
+  video.onerror = () => {
+    loaded = false;
+    $('generate').disabled = true;
+    setStatus('This video format could not be decoded. Try MP4 (H.264) or WebM.');
+  };
+});
+
+async function updateSourcePreview(){
+  if(!loaded) return;
+  await seek(Number($('frameTime').value));
+  const shot = capture();
+  if(!shot){ return; }
+  const c = document.createElement('canvas');
+  c.width = shot.w; c.height = shot.h;
+  c.getContext('2d').putImageData(shot.data, 0, 0);
+  sourceThumb.src = c.toDataURL('image/jpeg', 0.7);
+  sourceThumb.style.display = 'block';
+  $('timeReadout').textContent = mmss(video.currentTime);
+}
+
+$('frameTime').addEventListener('input', () => { $('timeReadout').textContent = mmss(Number($('frameTime').value)); });
+$('frameTime').addEventListener('change', () => { updateSourcePreview(); });
+$('gridSize').addEventListener('input', () => { $('gridReadout').textContent = $('gridSize').value + ' columns'; });
+$('threadSize').addEventListener('input', () => { $('threadReadout').textContent = Number($('threadSize').value).toFixed(1) + '×'; });
+$('irregularity').addEventListener('input', () => { $('noiseReadout').textContent = $('irregularity').value + '%'; });
+
+function rgb(hex){
+  const s = hex.replace('#','');
+  const n = s.length === 3 ? s.split('').map(c=>c+c).join('') : s;
+  return [parseInt(n.slice(0,2),16), parseInt(n.slice(2,4),16), parseInt(n.slice(4,6),16)];
+}
+function hex(r,g,b){
+  return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
+}
+function mix(a, b, t){
+  const A = rgb(a), B = rgb(b);
+  return hex(A[0]*(1-t)+B[0]*t, A[1]*(1-t)+B[1]*t, A[2]*(1-t)+B[2]*t);
+}
+function nearest(color, pal){
+  let best = pal[0], bestD = Infinity;
+  for(const p of pal){
+    const q = rgb(p);
+    const d = (color[0]-q[0])**2 + (color[1]-q[1])**2 + (color[2]-q[2])**2;
+    if(d < bestD){ bestD = d; best = p; }
+  }
+  return best;
+}
+function averageColor(data, w, x0, y0, x1, y1){
+  let r=0,g=0,b=0,n=0;
+  for(let y=y0; y<y1; y++){
+    for(let x=x0; x<x1; x++){
+      const i = (y*w + x) * 4;
+      r += data[i]; g += data[i+1]; b += data[i+2]; n++;
+    }
+  }
+  return n ? [r/n, g/n, b/n] : [0,0,0];
+}
+
+function sourcePalette(data){
+  const counts = {};
+  for(let i=0; i<data.length; i+=32){
+    const k = (data[i]>>5)+','+(data[i+1]>>5)+','+(data[i+2]>>5);
+    counts[k] = (counts[k]||0) + 1;
+  }
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(!top.length) return palettes.earth.slice();
+  return top.map(([k]) => {
+    const a = k.split(',').map(Number).map(v => Math.min(255, v*32 + 16));
+    return hex(a[0],a[1],a[2]);
+  });
+}
+
+function sampleGrid(shot, cols){
+  const rows = Math.max(12, Math.round(cols * shot.h / shot.w * 0.72));
+  const out = [];
+  for(let gy=0; gy<rows; gy++){
+    const row = [];
+    for(let gx=0; gx<cols; gx++){
+      const x0 = Math.floor(gx / cols * shot.w);
+      const x1 = Math.max(x0+1, Math.min(shot.w, Math.floor((gx+1) / cols * shot.w)));
+      const y0 = Math.floor(gy / rows * shot.h);
+      const y1 = Math.max(y0+1, Math.min(shot.h, Math.floor((gy+1) / rows * shot.h)));
+      row.push(averageColor(shot.data.data, shot.w, x0, y0, x1, y1));
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+function hashJitter(x, y, s){
+  let h = (x*374761393 + y*668265263 + s*1274126177) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function drawWeave(grid, pal, irreg, thick){
+  const rows = grid.length, cols = grid[0].length;
+  const cell = Math.round(8 * thick);
+  canvas.width = cols * cell;
+  canvas.height = rows * cell;
+
+  ctx.fillStyle = '#d8cdb7';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for(let y=0; y<rows; y++){
+    for(let x=0; x<cols; x++){
+      const base = nearest(grid[y][x], pal);
+      const j = hashJitter(x, y, seed);
+      const isWarp = ((x + y) % 2 === 0);
+      const amount = j * (irreg / 100);
+      const shade = amount > 0.08 ? mix(base, '#171813', amount * 0.55) : base;
+
+      const px = x * cell, py = y * cell;
+
+      ctx.fillStyle = shade;
+      ctx.fillRect(px, py, cell, cell);
+
+      if(isWarp){
+        ctx.fillStyle = mix(shade, '#f4ead5', 0.12);
+        ctx.fillRect(px + cell*0.23, py, cell*0.54, cell);
+        ctx.fillStyle = 'rgba(20,20,16,.22)';
+        ctx.fillRect(px + cell*0.18, py, cell*0.08, cell);
+      } else {
+        ctx.fillStyle = mix(shade, '#f4ead5', 0.14);
+        ctx.fillRect(px, py + cell*0.23, cell, cell*0.54);
+        ctx.fillStyle = 'rgba(20,20,16,.22)';
+        ctx.fillRect(px, py + cell*0.18, cell, cell*0.08);
+      }
+
+      ctx.fillStyle = 'rgba(255,248,230,.16)';
+      ctx.fillRect(px + cell*0.12, py + cell*0.12, cell*0.18, cell*0.18);
+    }
+  }
+
+  ctx.strokeStyle = 'rgba(235,225,203,.45)';
+  ctx.lineWidth = Math.max(1, thick);
+  ctx.strokeRect(0.5, 0.5, canvas.width-1, canvas.height-1);
+
+  $('dimensions').textContent = cols + ' × ' + rows + ' THREAD CELLS';
+  $('mColors').textContent = pal.length;
+  $('mThreads').textContent = (cols * rows * 2).toLocaleString();
+}
+
+async function generate(){
+  if(!loaded) return;
+  $('generate').disabled = true;
+  setStatus('Sampling video frames…');
+
+  ctx.fillStyle = '#292820';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#8a7a58';
+  ctx.font = '14px "Courier New", monospace';
+  ctx.fillText('WEAVING…', 24, 40);
+
+  try {
+    const cols = Number($('gridSize').value);
+    const mode = $('sequence').value;
+    const shots = [];
+
+    if(mode === 'strip'){
+      const count = 12, duration = video.duration || 1;
+      for(let i=0; i<count; i++){
+        await seek(duration * (i / (count - 1)));
+        const s = capture();
+        if(s) shots.push(s);
+      }
+    } else {
+      await seek(Number($('frameTime').value));
+      const s = capture();
+      if(s) shots.push(s);
+    }
+
+    if(!shots.length) throw new Error('No video frame could be captured. The video may be unseekable in this browser.');
+
+    sampledFrames = shots.length;
+    let grid;
+
+    if(mode === 'strip'){
+      const each = Math.max(3, Math.floor(cols / shots.length));
+      const grids = shots.map(s => sampleGrid(s, each));
+      const rows = grids[0].length;
+      grid = Array.from({length: rows}, (_, y) => grids.flatMap(g => g[y]));
+    } else {
+      grid = sampleGrid(shots[0], cols);
+    }
+
+    const selected = $('palette').value;
+    const pal = selected === 'source'
+      ? sourcePalette(shots[0].data.data)
+      : palettes[selected];
+
+    seed = Math.floor(Math.random() * 100000);
+
+    drawWeave(grid, pal, Number($('irregularity').value), Number($('threadSize').value));
+
+    lastImageData = { grid, palette: pal, mode, frames: sampledFrames, seed };
+    $('mFrames').textContent = sampledFrames;
+    $('download').disabled = false;
+    $('downloadData').disabled = false;
+    setStatus('Generated from ' + sampledFrames + ' frame' + (sampledFrames > 1 ? 's' : '') +
+      '. The source has been reduced to ' + pal.length + ' thread colors.');
+  } catch(err){
+    setStatus(err.message || 'Could not generate pattern.');
+  } finally {
+    $('generate').disabled = false;
+  }
+}
+
+$('generate').addEventListener('click', generate);
+
+$('randomize').addEventListener('click', () => {
+  if(!lastImageData) return;
+  seed = Math.floor(Math.random() * 100000);
+  drawWeave(lastImageData.grid, lastImageData.palette, Number($('irregularity').value), Number($('threadSize').value));
+  lastImageData.seed = seed;
+  setStatus('Structure re-threaded. Pixel values remain the same; crossing order has shifted.');
+});
+
+$('download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'thread-memory-weave.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+$('downloadData').addEventListener('click', () => {
+  if(!lastImageData) return;
+  const blob = new Blob([JSON.stringify(lastImageData, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'thread-memory-data.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
